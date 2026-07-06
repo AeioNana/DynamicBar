@@ -1,0 +1,19 @@
+# Build output
+[Dd]ebug/
+[Rr]elease/
+bin/
+obj/
+
+# Visual Studio
+.vs/
+*.user
+
+# NuGet
+*.nuget/
+
+# Local app data / user config
+AppData/
+*.config.json
+
+# Rider
+.idea/
