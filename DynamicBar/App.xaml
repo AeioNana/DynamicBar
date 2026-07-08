@@ -7,7 +7,14 @@
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
+
+                <!-- 自定义样式资源 -->
+                <ResourceDictionary Source="/Styles/AppBarStyles.xaml" />
             </ResourceDictionary.MergedDictionaries>
+
+            <!-- 全局系统主题感知资源 -->
+            <SolidColorBrush x:Key="AppBarBackgroundBrush"
+                             Color="{ThemeResource SystemChromeBlackHighColor}" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

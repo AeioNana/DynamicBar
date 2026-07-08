@@ -16,12 +16,9 @@ public class ClockWidget : IWidget
     {
         _text = new TextBlock
         {
-            VerticalAlignment = VerticalAlignment.Center,
-            FontSize = 13,
-            Foreground = new SolidColorBrush(Microsoft.UI.Colors.White),
-            Margin = new Thickness(8, 0, 8, 0)
+            Style = Application.Current.Resources["WidgetTextStyle"] as Style,
         };
-        return _text; // 首帧刷新统一由 WidgetManager 驱动
+        return _text;
     }
 
     public void Refresh()

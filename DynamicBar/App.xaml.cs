@@ -2,7 +2,6 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI.Xaml;
 using System;
 using System.Threading;
-using WinUIEx;
 
 namespace DynamicBar;
 
@@ -10,13 +9,14 @@ public partial class App : Application
 {
     public static IServiceProvider Services { get; private set; } = null!;
     private MainWindow? _mainWindow;
-    private TrayIcon? _trayIcon;
     private Mutex? _singleInstanceMutex;
 
     public App()
     {
         InitializeComponent();
         ConfigureServices();
+
+        // 默认跟随系统主题（浅色/深色），无需显式设置
     }
 
     private void ConfigureServices()
@@ -44,51 +44,16 @@ public partial class App : Application
         _mainWindow = new MainWindow();
         _mainWindow.Activate();
 
-        SetupTrayIcon();
-    }
-
-    private static IconInfo LoadTrayIcon()
-    {
-        try
-        {
-            var path = System.IO.Path.Combine(AppContext.BaseDirectory, "Assets", "app.ico");
-            if (System.IO.File.Exists(path))
-                return IconInfo.FromFile(path);
-        }
-        catch { }
-        // 回退：使用系统自带图标（资源方式）
-        return IconInfo.FromFile(System.IO.Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.System), "shell32.dll"));
-    }
-
-    private void SetupTrayIcon()
-    {
-        _trayIcon = new TrayIcon
-        {
-            Id = "DynamicBarTray",
-            Icon = LoadTrayIcon(),
-            ToolTip = "DynamicBar"
-        };
-
-        var menu = new ContextMenu();
-        menu.Items.Add(new MenuItem() { Header = "设置", Command = new RelayCommand(_ => ShowSettings()) });
-        menu.Items.Add(new MenuItem() { Header = "退出", Command = new RelayCommand(_ => ExitApp()) });
-        _trayIcon.ContextMenu = menu;
-        _trayIcon.LeftClick += (s, e) => ShowSettings();
-        _trayIcon.Show();
+        // TODO: 托盘图标功能暂未启用 —— 原实现依赖 TrayIcon/IconInfo 类型，
+        // 该类型在当前依赖（WinAppSDK 1.7 + WinUIEx 2.9.1）中不存在。
+        // 待确定托盘实现方式（WinAppSDK 官方 Microsoft.Windows.System.Tray
+        // 或第三方库）后再恢复 SetupTrayIcon()。
+        // SetupTrayIcon();
     }
 
     public static void ShowSettings()
     {
         var settings = new SettingsWindow();
         settings.Activate();
-    }
-
-    private void ExitApp()
-    {
-        _trayIcon?.Dispose();
-        _singleInstanceMutex?.ReleaseMutex();
-        _singleInstanceMutex?.Dispose();
-        Environment.Exit(0);
     }
 }

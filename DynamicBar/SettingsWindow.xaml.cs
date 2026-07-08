@@ -2,6 +2,10 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using System.Collections.Generic;
 using System.Linq;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.UI.Windowing;
+using WinRT.Interop;
+using Windows.Graphics;
 
 namespace DynamicBar;
 
@@ -18,6 +22,18 @@ public sealed partial class SettingsWindow : Window
         _widgetManager = App.Services.GetRequiredService<WidgetManager>();
         _config = App.Services.GetRequiredService<ConfigService>();
         BuildList();
+        // WinUI: set window size via AppWindow (Width/Height not supported in XAML for WinUI Window)
+        try
+        {
+            var hwnd = WindowNative.GetWindowHandle(this);
+            var windowId = Microsoft.UI.Win32Interop.GetWindowIdFromWindow(hwnd);
+            var appWindow = AppWindow.GetFromWindowId(windowId);
+            appWindow.Resize(new SizeInt32(420, 500));
+        }
+        catch
+        {
+            // ignore if sizing is not available in the current environment
+        }
     }
 
     private void BuildList()

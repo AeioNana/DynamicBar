@@ -14,7 +14,7 @@ public class WidgetManager
 {
     private readonly IEnumerable<IWidget> _allWidgets;
     private readonly ConfigService _config;
-    private readonly DispatcherQueue _dispatcher;
+    private DispatcherQueue? _dispatcher;
     private readonly Dictionary<string, (IWidget widget, int counter)> _active = new();
     private PeriodicTimer? _timer;
     private CancellationTokenSource? _cts;
@@ -24,12 +24,18 @@ public class WidgetManager
     {
         _allWidgets = allWidgets;
         _config = config;
-        _dispatcher = DispatcherQueue.GetForCurrentThread();
+    }
+
+    /// <summary>确保 DispatcherQueue 已就绪（必须在 UI 线程上调用）。</summary>
+    private void EnsureDispatcher()
+    {
+        _dispatcher ??= DispatcherQueue.GetForCurrentThread();
     }
 
     /// <summary>根据配置重建活动组件集合，并立即返回需渲染的组件视图（按配置顺序）。</summary>
     public IReadOnlyList<(IWidget widget, Microsoft.UI.Xaml.UIElement view)> BuildActiveWidgets()
     {
+        EnsureDispatcher();
         _active.Clear();
         var order = _config.Config.WidgetOrder;
         var enabled = _config.Config.EnabledWidgets;
@@ -48,7 +54,7 @@ public class WidgetManager
             _active[w.Id] = (w, 0);
             result.Add((w, w.CreateView()));
             // 初始立即刷新一次
-            _dispatcher.TryEnqueue(() => w.Refresh());
+            _dispatcher?.TryEnqueue(() => w.Refresh());
         }
         return result;
     }
@@ -80,7 +86,7 @@ public class WidgetManager
                     {
                         counter = 0;
                         var w = widget;
-                        _dispatcher.TryEnqueue(() => w.Refresh());
+                        _dispatcher?.TryEnqueue(() => w.Refresh());
                     }
                     _active[kvp.Key] = (widget, counter);
                 }

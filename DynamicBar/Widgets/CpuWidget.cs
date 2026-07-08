@@ -2,7 +2,6 @@ using System;
 using System.Diagnostics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
 
 namespace DynamicBar.Widgets;
 
@@ -22,7 +21,7 @@ public class CpuWidget : IWidget
         try
         {
             _cpuCounter = new PerformanceCounter("Processor", "% Processor Time", "_Total");
-            _lastValue = _cpuCounter.NextValue(); // 丢弃首次调用（总是返回 0）
+            _lastValue = _cpuCounter.NextValue();
             _lastSample = DateTime.Now;
         }
         catch
@@ -35,12 +34,9 @@ public class CpuWidget : IWidget
     {
         _text = new TextBlock
         {
-            VerticalAlignment = VerticalAlignment.Center,
-            FontSize = 13,
-            Foreground = new SolidColorBrush(Microsoft.UI.Colors.White),
-            Margin = new Thickness(8, 0, 8, 0)
+            Style = Application.Current.Resources["WidgetTextStyle"] as Style,
         };
-        return _text; // 首帧刷新统一由 WidgetManager 驱动
+        return _text;
     }
 
     public void Refresh()
@@ -53,7 +49,6 @@ public class CpuWidget : IWidget
         }
         var now = DateTime.Now;
         var v = _cpuCounter.NextValue();
-        // 两次采样间隔需 > 0.5s 才能得到有效值，否则沿用上次结果
         var elapsed = (now - _lastSample).TotalSeconds;
         float usage = elapsed > 0.5 ? v : _lastValue;
         _lastValue = v;

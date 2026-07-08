@@ -7,7 +7,7 @@
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
     mc:Ignorable="d">
 
-    <Grid x:Name="RootGrid" Background="#1F1F1F">
+    <Grid x:Name="RootGrid">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
             <ColumnDefinition Width="Auto" />
@@ -18,14 +18,13 @@
                     VerticalAlignment="Center"
                     Grid.Column="0" />
 
-        <!-- 右侧设置入口 -->
+        <!-- 右侧设置入口 — WinUI 3 风格 -->
         <Button x:Name="SettingsButton"
-                Content="⚙"
+                Content="&#xE713;"
                 Grid.Column="1"
-                Width="32" Height="30"
-                Margin="4,0,4,0"
-                Background="Transparent"
-                Foreground="White"
+                Style="{StaticResource SettingsButtonStyle}"
+                Foreground="{ThemeResource SystemControlForegroundBaseHighBrush}"
+                FontFamily="{ThemeResource SymbolThemeFontFamily}"
                 Click="SettingsButton_Click" />
     </Grid>
 </Window>
